@@ -1,5 +1,6 @@
 
-<video src="assets/U2jmCztDK_w.mp4" controls width="720"></video>
+<video src="YOUR_VIDEO_URL_OR_PATH.mp4" controls width="720"></video>
+
 
 # SHYEN BOX Vehicle Configurator
 
