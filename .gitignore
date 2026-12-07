@@ -70,3 +70,28 @@ sysinfo.txt
 /Assets/VehicleConfigurator/Settings/Road/Sky/*.png
 /Assets/VehicleConfigurator/Settings/Road/Sky/*.png.meta
 /Assets/VehicleConfigurator/Settings/Showroom/SB_Sky_Photo_*
+
+# --- extra Unity template rules ------------------------------------------
+.utmp/
+*.log
+*.blend1
+*.blend1.meta
+*.unityproj
+*.slnx
+*.app
+mono_crash.*
+crashlytics-build.properties
+ExportedObj/
+.consulo/
+*.DotSettings.user
+/[Aa]ssets/Plugins/Editor/JetBrains*
+/ServerData
+/[Aa]ssets/StreamingAssets/aa*
+/[Aa]ssets/AddressableAssetsData/link.xml*
+/[Aa]ssets/Addressables_Temp*
+/[Aa]ssets/AddressableAssetsData/*/*.bin*
+/[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+/[Aa]ssets/[Ss]ceneDependencyCache*
+# Unity Version Control (Plastic) workspace files
+/.plastic/
+ignore.conf
