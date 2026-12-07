@@ -1,0 +1,7 @@
+<linker>
+  <!-- Keep the configurator: types are referenced from serialized scenes, JsonUtility and the web page. -->
+  <assembly fullname="VehicleConfigurator.Runtime" preserve="all"/>
+  <assembly fullname="Unity.RenderPipelines.Universal.Runtime">
+    <type fullname="UnityEngine.Rendering.Universal.ScreenSpaceAmbientOcclusion" preserve="all"/>
+  </assembly>
+</linker>

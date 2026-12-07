@@ -1,0 +1,72 @@
+# ════════════════════════════════════════════════════════════════════
+#  SHYEN BOX Vehicle Configurator — by AppFan Media
+#  Only the configurator framework is published. Third-party and
+#  licensed content (vehicle models, Asset Store packs) stays local.
+# ════════════════════════════════════════════════════════════════════
+
+# --- Unity generated / local -------------------------------------------
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+*.csproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.apk
+*.aab
+*.unitypackage
+.vs/
+.vscode/
+.idea/
+.gradle/
+*.tmp
+.DS_Store
+Thumbs.db
+crashlytics-buildid.txt
+sysinfo.txt
+/.collabignore
+/.vsconfig
+
+# Local backup copies of the project
+/Assets-environment*/
+
+# --- Assets: allow-list -------------------------------------------------
+/Assets/*
+!/Assets/VehicleConfigurator/
+!/Assets/VehicleConfigurator.meta
+!/Assets/WebGLTemplates/
+!/Assets/WebGLTemplates.meta
+!/Assets/TextMesh Pro/
+!/Assets/TextMesh Pro.meta
+!/Assets/GLTFUtility-0.7/
+!/Assets/GLTFUtility-0.7.meta
+!/Assets/Font/
+!/Assets/Font.meta
+!/Assets/Settings/
+!/Assets/Settings.meta
+!/Assets/UniversalRenderPipelineGlobalSettings.asset
+!/Assets/UniversalRenderPipelineGlobalSettings.asset.meta
+
+# Inside the configurator: nothing generated from the licensed van model,
+# no scene backups, and no sky photos derived from the Garage Pack HDRIs.
+/Assets/VehicleConfigurator/Generated/
+/Assets/VehicleConfigurator/Generated.meta
+/Assets/VehicleConfigurator/Backup/
+/Assets/VehicleConfigurator/Backup.meta
+/Assets/VehicleConfigurator/Settings/Road/Sky/*.png
+/Assets/VehicleConfigurator/Settings/Road/Sky/*.png.meta
+/Assets/VehicleConfigurator/Settings/Showroom/SB_Sky_Photo_*

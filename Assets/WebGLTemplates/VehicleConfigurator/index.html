@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<!--
+  SHYEN BOX Vehicle Configurator - by AppFan Media
+  Copyright (C) 2026 AppFan Media. Licensed under the GNU GPLv3 with additional terms (NOTICE.md).
+  Keep this notice and the visible credit.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b0d">
+  <meta name="author" content="AppFan Media">
+  <meta name="generator" content="SHYEN BOX Vehicle Configurator by AppFan Media">
+  <meta name="description" content="SHYEN BOX — configure your vehicle in real-time 3D.">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <link rel="preload" href="Build/{{{ LOADER_FILENAME }}}" as="script">
+  <style>
+    :root { --accent: #ff8c1f; --bg: #0b0b0d; --text: #f2f2f4; --muted: #8a8b92; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; background: var(--bg); overflow: hidden; color: var(--text);
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+    #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: var(--bg); outline: none; touch-action: none; }
+
+    #loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(ellipse 80% 60% at 50% 55%, #1a1a1f 0%, var(--bg) 70%); transition: opacity .8s ease, visibility .8s; z-index: 10; }
+    #loader.done { opacity: 0; visibility: hidden; }
+    #loader::after { content: ""; position: absolute; left: 50%; bottom: 18%; width: 60vw; height: 1px; transform: translateX(-50%);
+      background: linear-gradient(90deg, transparent, rgba(255,140,31,.35), transparent); }
+
+    .brand { font-size: clamp(38px, 7vw, 86px); font-weight: 800; letter-spacing: .34em; padding-left: .34em; line-height: 1;
+      animation: rise 1.2s cubic-bezier(.2,.8,.2,1) both; }
+    .brand span { color: var(--accent); text-shadow: 0 0 40px rgba(255,140,31,.45); }
+    .sub { margin-top: 18px; font-size: 12px; letter-spacing: .6em; padding-left: .6em; color: var(--muted); animation: rise 1.2s .15s cubic-bezier(.2,.8,.2,1) both; }
+
+    .bar { margin-top: 56px; width: min(360px, 70vw); height: 2px; background: rgba(255,255,255,.08); border-radius: 2px; overflow: hidden;
+      animation: rise 1.2s .3s cubic-bezier(.2,.8,.2,1) both; }
+    .fill { height: 100%; width: 0; background: linear-gradient(90deg, #ff6a00, var(--accent), #ffc37a);
+      box-shadow: 0 0 18px rgba(255,140,31,.8); transition: width .35s ease; }
+    .status { margin-top: 16px; display: flex; gap: 14px; font-size: 11px; letter-spacing: .25em; color: var(--muted); text-transform: uppercase;
+      animation: rise 1.2s .4s cubic-bezier(.2,.8,.2,1) both; }
+    .status b { color: var(--text); font-weight: 600; min-width: 3.2em; text-align: right; }
+
+    #error { display: none; position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); max-width: 90vw;
+      padding: 14px 20px; border-radius: 12px; background: rgba(30,30,34,.92); border: 1px solid rgba(255,140,31,.4);
+      font-size: 13px; line-height: 1.5; z-index: 20; backdrop-filter: blur(10px); }
+
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+
+  <div id="loader">
+    <div class="brand">SHYEN <span>BOX</span></div>
+    <div class="sub">VEHICLE STUDIO</div>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="status"><span id="phase">Preparing studio</span><b id="pct">0%</b></div>
+  </div>
+  <div id="error"></div>
+
+  <script>
+    (function () {
+      var canvas = document.getElementById("unity-canvas");
+      var loader = document.getElementById("loader");
+      var fill = document.getElementById("fill");
+      var pct = document.getElementById("pct");
+      var phase = document.getElementById("phase");
+      var errorBox = document.getElementById("error");
+      var mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+      // Cap resolution: 4K / retina screens otherwise render up to 9x the pixels for little visible gain.
+      var dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2);
+
+      function showError(msg) {
+        errorBox.style.display = "block";
+        errorBox.textContent = msg;
+      }
+
+      var config = {
+        dataUrl: "Build/{{{ DATA_FILENAME }}}",
+        frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_WASM
+        codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#endif
+#if MEMORY_FILENAME
+        memoryUrl: "Build/{{{ MEMORY_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: "Build/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        devicePixelRatio: dpr,
+        matchWebGLToCanvasSize: true,
+        showBanner: function (msg, type) { if (type === "error") showError(msg); else console.warn(msg); }
+      };
+
+      var phases = ["Preparing studio", "Loading vehicle", "Polishing paint", "Setting the lights"];
+      function onProgress(p) {
+        var v = Math.round(p * 100);
+        fill.style.width = v + "%";
+        pct.textContent = v + "%";
+        phase.textContent = phases[Math.min(phases.length - 1, Math.floor(p * phases.length))];
+      }
+
+      var script = document.createElement("script");
+      script.src = "Build/{{{ LOADER_FILENAME }}}";
+      script.onload = function () {
+        createUnityInstance(canvas, config, onProgress).then(function (instance) {
+          window.unityInstance = instance;
+          onProgress(1);
+          phase.textContent = "Ready";
+          // Give the first frames a moment so the intro animation starts on a fully drawn scene.
+          setTimeout(function () { loader.classList.add("done"); }, 450);
+        }).catch(function (message) {
+          showError("Sorry — this browser could not start the 3D configurator. " + message);
+        });
+      };
+      script.onerror = function () { showError("The configurator files could not be downloaded. Please check your connection and reload."); };
+      document.body.appendChild(script);
+
+      // Page integration: listen to configurator events (configuration changes, quote requests...).
+      //   window.addEventListener("shyenbox", function (e) { console.log(e.detail.type, e.detail.payload); });
+      // Drive it from the page:
+      //   unityInstance.SendMessage("ConfiguratorBridge", "Select", "paint:paint-shyen-amber");
+      window.addEventListener("shyenbox", function (e) {
+        if (e.detail && e.detail.type === "ready") loader.classList.add("done");
+      });
+    })();
+  </script>
+  <div id="sb-credit" style="position:fixed;left:0;right:0;bottom:6px;text-align:center;font:12px/1.4 system-ui,sans-serif;letter-spacing:.06em;color:rgba(255,255,255,.55);pointer-events:none;z-index:2147483647">Powered by SHYEN BOX &middot; AppFan Media</div>
+</body>
+</html>
