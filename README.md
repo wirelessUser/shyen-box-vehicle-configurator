@@ -1,5 +1,6 @@
 
-[![Watch the video](https://img.youtube.com/vi/U2jmCztDK_w/maxresdefault.jpg)](https://youtu.be/U2jmCztDK_w)
+<video src="assets/U2jmCztDK_w.mp4" controls width="720"></video>
+
 # SHYEN BOX Vehicle Configurator
 
 **A real-time 3D configurator for any car, van or truck, by AppFan Media.**
